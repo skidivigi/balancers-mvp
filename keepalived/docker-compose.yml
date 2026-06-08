@@ -1,0 +1,62 @@
+services:
+  app1:
+    build: ./app
+    environment:
+      INSTANCE_NAME: app1
+    networks:
+      ha_net:
+        ipv4_address: 172.30.0.11
+
+  app2:
+    build: ./app
+    environment:
+      INSTANCE_NAME: app2
+    networks:
+      ha_net:
+        ipv4_address: 172.30.0.12
+
+  lb1:
+    build: ./lb
+    container_name: lb1
+    cap_add:
+      - NET_ADMIN
+      - NET_BROADCAST
+      - NET_RAW
+    volumes:
+      - ./keepalived/keepalived-master.conf:/tmp/keepalived.conf:ro
+    networks:
+      ha_net:
+        ipv4_address: 172.30.0.21
+    depends_on:
+      - app1
+      - app2
+
+  lb2:
+    build: ./lb
+    container_name: lb2
+    cap_add:
+      - NET_ADMIN
+      - NET_BROADCAST
+      - NET_RAW
+    volumes:
+      - ./keepalived/keepalived-backup.conf:/tmp/keepalived.conf:ro
+    networks:
+      ha_net:
+        ipv4_address: 172.30.0.22
+    depends_on:
+      - app1
+      - app2
+
+  client:
+    image: curlimages/curl:latest
+    command: sleep infinity
+    networks:
+      ha_net:
+        ipv4_address: 172.30.0.50
+
+networks:
+  ha_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
