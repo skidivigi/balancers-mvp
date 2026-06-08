@@ -1,0 +1,21 @@
+services:
+  haproxy:
+    image: haproxy:2.9
+    ports:
+      - "8080:80"
+      - "8404:8404"
+    volumes:
+      - ./haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    depends_on:
+      - app1
+      - app2
+
+  app1:
+    build: ./app
+    environment:
+      INSTANCE_NAME: app1
+
+  app2:
+    build: ./app
+    environment:
+      INSTANCE_NAME: app2
